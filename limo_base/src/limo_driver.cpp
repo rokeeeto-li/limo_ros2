@@ -39,6 +39,7 @@ LimoDriver::LimoDriver(std::string node_name):rclcpp::Node(node_name),keep_runni
     this->declare_parameter("port_name");   //声明参数
     this->declare_parameter("odom_frame");
     this->declare_parameter("base_frame");
+    this->declare_parameter("odom_topic_name");
     this->declare_parameter("pub_odom_tf");
     this->declare_parameter("use_mcnamu");
     this->declare_parameter("control_rate");  
@@ -46,6 +47,7 @@ LimoDriver::LimoDriver(std::string node_name):rclcpp::Node(node_name),keep_runni
     this->get_parameter_or<std::string>("port_name", port_name, "ttyTHS1");//获取参数
     this->get_parameter_or<std::string>("odom_frame", odom_frame_, "odom");
     this->get_parameter_or<std::string>("base_frame", base_frame_, "base_link");
+    this->get_parameter_or<std::string>("odom_topic_name", odom_topic_name_, "odom");
     this->get_parameter_or<bool>("pub_odom_tf", pub_odom_tf_, "false");
     this->get_parameter_or<bool>("use_mcnamu", use_mcnamu_, "false");
 
@@ -53,18 +55,19 @@ LimoDriver::LimoDriver(std::string node_name):rclcpp::Node(node_name),keep_runni
     std::cout << "- port name: " << port_name << std::endl;
     std::cout << "- odom frame name: " << odom_frame_ << std::endl;
     std::cout << "- base frame name: " << base_frame_ << std::endl;
-    std::cout << "- odom topic name: " << pub_odom_tf_ << std::endl;
+    std::cout << "- odom topic name: " << odom_topic_name_ << std::endl;
         
     if(use_mcnamu_) {
         motion_mode_ = MODE_MCNAMU;
     }
     tf_broadcaster_=std::make_shared<tf2_ros::TransformBroadcaster>(*this);
-    odom_publisher_=this->create_publisher<nav_msgs::msg::Odometry>("/odom",50);
-    status_publisher_ = this->create_publisher<limo_msgs::msg::LimoStatus>("/limo_status",50);
-    imu_publisher_ = this->create_publisher<sensor_msgs::msg::Imu>("/imu",10);
+    // Use relative topic names so that ROS 2 namespaces apply correctly
+    odom_publisher_=this->create_publisher<nav_msgs::msg::Odometry>(odom_topic_name_, 50);
+    status_publisher_ = this->create_publisher<limo_msgs::msg::LimoStatus>("limo_status", 50);
+    imu_publisher_ = this->create_publisher<sensor_msgs::msg::Imu>("imu", 10);
 
     motion_cmd_sub_= this->create_subscription<geometry_msgs::msg::Twist>(
-        "/cmd_vel",10,std::bind(&LimoDriver::twistCmdCallback,this,std::placeholders::_1));
+        "cmd_vel", 10, std::bind(&LimoDriver::twistCmdCallback,this,std::placeholders::_1));
 
     // connect to the serial port
     if (port_name.find("tty") != port_name.npos){ 
