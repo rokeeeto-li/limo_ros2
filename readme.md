@@ -60,6 +60,12 @@ Start the base node for limo
 ros2 launch limo_base limo_base.launch.py 
 ```
 
+Start the node with rgb camera topic with namespace for multi-robot task
+
+```
+ros2 launch limo_base multi_limo_rgb.launch.py namespace:=robot1
+```
+
 Start the keyboard teleop node
 
 ```
