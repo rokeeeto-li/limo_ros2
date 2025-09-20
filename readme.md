@@ -71,6 +71,10 @@ Start the keyboard teleop node
 ```
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
+teleop with namespace
+```
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r __ns:=/robot1
+```
 
 # statement
 
