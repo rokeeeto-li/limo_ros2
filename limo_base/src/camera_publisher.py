@@ -3,12 +3,15 @@
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image, CameraInfo
-from cv_bridge import CvBridge
-import cv2
-import numpy as np
-import threading
-import glob
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+
 import os
+import cv2
+import glob
+import threading
+import numpy as np
+
+from cv_bridge import CvBridge
 
 class CameraPublisher(Node):
     def __init__(self):
@@ -32,6 +35,13 @@ class CameraPublisher(Node):
         
         # Initialize CV bridge
         self.bridge = CvBridge()
+
+        # QoS: BestEffort
+        qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
         
         # Create publishers
         self.image_pub = self.create_publisher(
@@ -42,7 +52,7 @@ class CameraPublisher(Node):
         self.camera_info_pub = self.create_publisher(
             CameraInfo,
             'camera/camera_info',
-            10)
+            qos)
         
         # Create camera info message
         self.camera_info_msg = self.create_camera_info()
@@ -179,7 +189,7 @@ class CameraPublisher(Node):
             # Get current timestamp
             timestamp = self.get_clock().now().to_msg()
             
-            # Convert frame to ROS Image message
+            # Convert frame to ROS Image message using cv_bridge
             try:
                 image_msg = self.bridge.cv2_to_imgmsg(frame, "bgr8")
                 image_msg.header.stamp = timestamp

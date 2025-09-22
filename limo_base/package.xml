@@ -4,18 +4,22 @@
   <name>limo_base</name>
   <version>0.0.1</version>
   <description>The limo base ros2 package</description>
-  <maintainer email="tang___xi@163.com">tangxi</maintainer>
+  <maintainer email="qli39@ncsu.edu">Qihang Li</maintainer>
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <build_depend>limo_msgs</build_depend>
+
+  <!-- Runtime + build deps -->
+  <depend>limo_msgs</depend>
   <depend>rclcpp</depend>
   <depend>std_msgs</depend>
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
   <depend>nav_msgs</depend>
-  
-  <exec_depend>limo_msgs</exec_depend>
+  <depend>sensor_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>opencv2</depend>
+
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
